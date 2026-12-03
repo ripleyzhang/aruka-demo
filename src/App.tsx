@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { components, edges, flows, type ComponentId, type EdgeId, type Point } from './architecture'
-import board from './assets/ESP32-S3-BOX.jpeg'
+import prototypePhoto from './assets/aruka-prototype.webp'
 import './App.css'
 
 const width = 920
@@ -80,8 +80,8 @@ function Intro() {
         </section>
       </div>
       <figure className="intro-board">
-        <img src={board} alt="White ESP32-S3-BOX-3 touchscreen on a turquoise dock" width="428" height="467" />
-        <figcaption>ESP32-S3-BOX-3</figcaption>
+        <img src={prototypePhoto} alt="Aruka’s four-wheel chassis, camera, sensors, and ESP32-S3-BOX-3 on a workbench" width="1600" height="1200" />
+        <figcaption>Aruka prototype hardware</figcaption>
       </figure>
     </div>
 
@@ -216,10 +216,62 @@ function Methods() {
   </>
 }
 
+function Challenges() {
+  return <>
+    <header className="page-header">
+      <p className="brand">Aruka</p>
+      <h1>Challenges &amp; Next Steps</h1>
+    </header>
+
+    <div className="challenges-grid">
+      <section className="method-card" aria-labelledby="challenges-heading">
+        <h2 id="challenges-heading">Challenges</h2>
+        <dl className="challenge-list">
+          <div>
+            <dt>ESP32 memory pressure</dt>
+            <dd>Speech recognition, camera buffers, inference, and HTTPS all compete for limited RAM. Aruka loads heavy features on demand and checks available memory during startup and cleanup.</dd>
+          </div>
+          <div>
+            <dt>Vision startup and the first frame</dt>
+            <dd>Explore could show “Waiting for first detection” before the screen went black and the session exited. With the robot stationary, check that the C270 delivers a usable frame, that it decodes and appears on the LCD, and that inference returns a result.</dd>
+          </div>
+          <div>
+            <dt>Shipping delays changed the plan</dt>
+            <dd>The wheel-leg kit never arrived, so I switched to a four-wheel robot car. The parts for the car’s motion system arrived only yesterday, leaving time for separate ToF and camera tests before the demo.</dd>
+          </div>
+          <div>
+            <dt>Hardware compatibility</dt>
+            <dd>I came into the project without a hardware background. Assembly meant checking exact part models, connector and mounting fit, and power requirements as I went.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="method-card" aria-labelledby="next-steps-heading">
+        <h2 id="next-steps-heading">Next Steps</h2>
+        <ol className="method-steps challenge-steps">
+          <li>
+            <h3>Finish bench checks</h3>
+            <p>Confirm repeatable first-frame capture, LCD preview, and inference. Verify ToF readings while stationary, then test motor direction and stopping with the wheels raised.</p>
+          </li>
+          <li>
+            <h3>Integrate ToF with the chassis</h3>
+            <p>Mount the ToF sensor at the front. Verify local obstacle stopping in supervised low-speed tests and measure stopping distance before adding browser control.</p>
+          </li>
+          <li>
+            <h3>Complete assembly and run an end-to-end test</h3>
+            <p>Mount the hardware, secure power and wiring, and verify that motion, ranging, and vision work together on the assembled robot.</p>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </>
+}
+
 const pages = [
   { hash: '#intro', label: 'Intro', View: Intro },
   { hash: '#architecture', label: 'Architecture', View: Architecture },
   { hash: '#methods', label: 'Methods', View: Methods },
+  { hash: '#challenges', label: 'Challenges & Next Steps', View: Challenges },
 ] as const
 
 export default function App() {
