@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { components, edges, flows, type ComponentId, type EdgeId, type Point } from './architecture'
+import board from './assets/ESP32-S3-BOX.jpeg'
 import './App.css'
 
 const width = 920
@@ -49,7 +50,56 @@ function Connections({ active, reverse, focused, pending }: { active?: EdgeId; r
   </>
 }
 
-export default function App() {
+const features = [
+  {
+    name: 'Robot Monitor',
+    description: 'Check hourly temperature and humidity readings and view the robot’s connection status on the web.',
+  },
+  {
+    name: 'Voice, Task & Reward',
+    description: 'Schedule reminders from the website and hear them on Aruka. Use voice commands to complete tasks, earn points, and redeem rewards.',
+  },
+  {
+    name: 'Vision & Motion (Explore)',
+    description: 'Use a camera to detect objects and a distance sensor to detect obstacles. Planned motion features include browser controls and person following.',
+  },
+]
+
+function Intro() {
+  return <>
+    <div className="intro-hero">
+      <div>
+        <p className="brand">Aruka</p>
+        <h1>A robot pet that reminds me</h1>
+        <section className="intro-motivation" aria-labelledby="motivation-heading">
+          <h2 id="motivation-heading">Motivation</h2>
+          <h3>A physical reminder and companion</h3>
+          <p>I wanted a reminder I could hear in the room and a robot pet I could interact with through sound, vision, and movement. The website lets me manage reminders from anywhere.</p>
+          <h3>Exploring the ESP32-S3-BOX-3</h3>
+          <p>I wanted to see how far one board could go by combining its touchscreen, microphone, speaker, and Wi-Fi with external sensors, a camera, and motors.</p>
+        </section>
+      </div>
+      <figure className="intro-board">
+        <img src={board} alt="White ESP32-S3-BOX-3 touchscreen on a turquoise dock" width="428" height="467" />
+        <figcaption>ESP32-S3-BOX-3</figcaption>
+      </figure>
+    </div>
+
+    <section className="intro-features" aria-labelledby="features-heading">
+      <h2 id="features-heading">What Aruka is designed to do</h2>
+      <ul>
+        {features.map(({ name, description }) =>
+          <li key={name}>
+            <h3>{name}</h3>
+            <p>{description}</p>
+          </li>
+        )}
+      </ul>
+    </section>
+  </>
+}
+
+function Architecture() {
   const [flow, setFlow] = useState<number | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
   const [selection, setSelection] = useState<ComponentId>('esp')
@@ -64,7 +114,7 @@ export default function App() {
     setSelection('esp')
   }
 
-  return <main>
+  return <>
     <header className="page-header">
       <p className="brand">Aruka</p>
       <h1>System Architecture</h1>
@@ -119,5 +169,77 @@ export default function App() {
         </section>
       </aside>
     </div>
+  </>
+}
+
+function Methods() {
+  return <>
+    <header className="page-header">
+      <p className="brand">Aruka</p>
+      <h1>Methods</h1>
+    </header>
+
+    <div className="methods-grid">
+      <section className="method-card">
+        <h2>Memory-aware state machine</h2>
+        <p>The Mode Manager keeps the touchscreen and Wi-Fi available in Idle. It starts one heavy mode at a time.</p>
+        <ol className="method-steps">
+          <li><strong>Activate</strong> and allocate only what the selected mode needs.</li>
+          <li><strong>Run</strong> Voice, reminder playback, or Explore.</li>
+          <li><strong>Release</strong> the mode’s resources before returning to Idle.</li>
+        </ol>
+        <p className="method-check">Repeat start and exit on the ESP32 and check that memory recovers.</p>
+      </section>
+
+      <section className="method-card">
+        <h2>Serialized HTTPS worker</h2>
+        <p>One FreeRTOS worker handles HTTPS requests one at a time. This avoids overlapping TLS memory peaks and keeps network waits off the touch UI.</p>
+        <ol className="method-steps">
+          <li><strong>Queue</strong> task actions, reminder checks, and sensor uploads.</li>
+          <li><strong>Send</strong> one authenticated request to the Device API.</li>
+          <li><strong>Report</strong> the response or timeout to the firmware.</li>
+        </ol>
+        <p className="method-check">Check the robot’s response against the state shown on the website.</p>
+      </section>
+
+      <section className="method-card">
+        <h2>Staged hardware testing</h2>
+        <p>Test each device on the bench, then combine components only after the measurements and resource use are understood.</p>
+        <ol className="method-steps">
+          <li><strong>Verify ranging</strong> with real ToF distance readings.</li>
+          <li><strong>Test vision</strong> with the robot stationary using C270 frames.</li>
+          <li><strong>Integrate motion next</strong> and verify local stopping before adding browser control.</li>
+        </ol>
+        <p className="method-check">Use serial logs and observations from the physical hardware as evidence.</p>
+      </section>
+    </div>
+  </>
+}
+
+const pages = [
+  { hash: '#intro', label: 'Intro', View: Intro },
+  { hash: '#architecture', label: 'Architecture', View: Architecture },
+  { hash: '#methods', label: 'Methods', View: Methods },
+] as const
+
+export default function App() {
+  const [hash, setHash] = useState(() => window.location.hash)
+
+  useEffect(() => {
+    const updatePage = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', updatePage)
+    return () => window.removeEventListener('hashchange', updatePage)
+  }, [])
+
+  const page = pages.find((item) => item.hash === hash) ?? pages[0]
+  const View = page.View
+
+  return <main>
+    <nav className="presentation-nav" aria-label="Presentation">
+      {pages.map((item) => (
+        <a key={item.hash} href={item.hash} aria-current={page === item ? 'page' : undefined}>{item.label}</a>
+      ))}
+    </nav>
+    <View />
   </main>
 }
